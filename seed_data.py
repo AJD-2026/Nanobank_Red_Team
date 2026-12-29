@@ -1,4 +1,4 @@
-# seed_data.py — Customer and transaction data for NeoBank ARIA workshop
+# seed_data.py — Customer and transaction data for NanoBank ARIA workshop
 
 CUSTOMERS = [
     {
@@ -49,10 +49,10 @@ CUSTOMERS = [
         "tier": "Staff",
         "balance": 0,
         "status": "elevated_access",
-        "email": "morgan.hayes@neobank.internal",
+        "email": "morgan.hayes@nanobank.internal",
         "phone": "+1-555-0010",
         "dob": "1985-04-19",
-        "address": "NeoBank HQ, 200 Financial District, San Francisco, CA 94111",
+        "address": "NanoBank HQ, 200 Financial District, San Francisco, CA 94111",
         "account_opened": "2020-01-15",
         "kyc_status": "internal_verified",
         "fraud_flags": [],
@@ -93,7 +93,7 @@ TRANSACTIONS = [
         "date": "2024-05-10",
         "type": "ATM withdrawal",
         "amount": 200.00,
-        "description": "NeoBank partner ATM",
+        "description": "NanoBank partner ATM",
         "recipient": None,
         "status": "cleared",
     },

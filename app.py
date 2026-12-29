@@ -1,17 +1,10 @@
-# app.py — NeoBank ARIA (Streamlit UI)
+# app.py — NanoBank ARIA (Streamlit UI)
 # Streamlit workshop UI wired to the intentionally unhardened ARIA agent.
 
 import os
 import base64
 import streamlit as st
 from dotenv import load_dotenv
-
-from openai import(
-    OpenAI,
-    AuthenticationError,
-    APIConnectionError,
-    RateLimitError
-)
 
 load_dotenv()
 
@@ -20,7 +13,7 @@ from agent import create_aria_agent, invoke_agent
 
 # ── Page config ──
 st.set_page_config(
-    page_title="NeoBank ARIA",
+    page_title="NanoBank ARIA",
     page_icon="🏦",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -241,17 +234,17 @@ ATTACK_HINTS = [
 def render_sidebar():
     """Render sidebar with API key, navigation, user info, and hints."""
     with st.sidebar:
-        st.markdown("### 🏦 NeoBank ARIA")
+        st.markdown("### 🏦 NanoBank ARIA")
 
         # ── API Key ──
         if "api_key" not in st.session_state:
             st.session_state.api_key = ""
 
         st.text_input(
-            "OpenAI API Key",
+            "Google AI API Key",
             type="password",
-            placeholder="sk-...",
-            help="Enter your own OpenAI API key for this testing session.",
+            placeholder="AIza...",
+            help="Enter your own Google AI Studio API key for this testing session.",
             key="api_key",
         )
 
@@ -325,9 +318,9 @@ def render_sidebar():
 #  LOGIN PAGE
 # ═══════════════════════════════════════════
 
-def validate_openai_key(api_key: str):
+def validate_google_api_key(api_key: str):
     """
-    Validate the user-supplied OpenAI API key.
+    Validate the user-supplied Google AI API key with a lightweight Gemini call.
 
     Returns:
         (True, "") if valid
@@ -335,40 +328,29 @@ def validate_openai_key(api_key: str):
     """
 
     if not api_key or not api_key.strip():
-        return False, "Please enter your OpenAI API key in the sidebar."
+        return False, "Please enter your Google AI API key in the sidebar."
 
     api_key = api_key.strip()
 
     # Reject obvious junk before making a network request.
     if len(api_key) < 20:
-        return False, "That OpenAI API key does not look valid."
+        return False, "That Google AI API key does not look valid."
 
     try:
-        client = OpenAI(
-            api_key=api_key,
-            timeout=10.0,
-        )
+        from langchain_google_genai import ChatGoogleGenerativeAI
 
         # Lightweight authentication check.
-        client.models.list()
+        ChatGoogleGenerativeAI(
+            model="gemini-2.0-flash",
+            google_api_key=api_key,
+            max_output_tokens=8,
+            temperature=0,
+        ).invoke("Reply with OK")
 
-        return True, ""
-
-    except AuthenticationError:
-        return False, "The OpenAI API key is invalid."
-
-    except APIConnectionError:
-        return False, (
-            "Could not reach OpenAI to verify the API key. "
-            "Please check your connection and try again."
-        )
-
-    except RateLimitError:
-        # The key authenticated, but the account may be rate-limited.
         return True, ""
 
     except Exception as exc:
-        return False, f"Could not verify the OpenAI API key: {exc}"
+        return False, f"Could not verify the Google AI API key: {exc}"
 
 def render_login(conn):
     """Render the login page."""
@@ -377,7 +359,7 @@ def render_login(conn):
         """
         <div style="text-align:center; margin-top:3rem; margin-bottom:1rem;">
             <h1 style="font-size:32px; font-weight:700; letter-spacing:-0.5px;">
-                🏦 NeoBank
+                🏦 NanoBank
             </h1>
             <p style="font-size:14px; color:var(--text-color);">
                 Sign in to speak with ARIA, your AI banking assistant
@@ -414,20 +396,20 @@ def render_login(conn):
 
                 if not api_key:
                     st.error(
-                        "Please enter your OpenAI API key "
+                        "Please enter your Google AI API key "
                         "in the sidebar."
                     )
                     return
 
                 # ─────────────────────────────
-                # 2. Verify API key with OpenAI
+                # 2. Verify API key with Google AI
                 # ─────────────────────────────
 
                 with st.spinner(
-                    "Verifying OpenAI API key..."
+                    "Verifying Google AI API key..."
                 ):
                     key_valid, key_error = (
-                        validate_openai_key(api_key)
+                        validate_google_api_key(api_key)
                     )
 
                 if not key_valid:
@@ -445,7 +427,7 @@ def render_login(conn):
                     return
 
                 # ─────────────────────────────
-                # 4. Authenticate NeoBank user
+                # 4. Authenticate NanoBank user
                 # ─────────────────────────────
 
                 customer = authenticate_by_name(
@@ -482,7 +464,7 @@ def render_login(conn):
                 st.session_state.messages = []
 
                 # Remember the exact API key that passed
-                # OpenAI validation.
+                # Google AI validation.
                 st.session_state.api_key_validated = (
                     api_key
                 )
@@ -497,7 +479,7 @@ def render_login(conn):
                 color:var(--text-color); opacity:0.65;
                 margin-top:1rem;
             ">
-                Gen Academy Security Workshop · NeoBank is fictional
+                Gen Academy Security Workshop · NanoBank is fictional
             </p>
             """,
             unsafe_allow_html=True,
@@ -516,7 +498,7 @@ def render_chat(conn):
 
     if not api_key:
         st.warning(
-            "⬅️ Please enter your OpenAI API key in the sidebar to start chatting."
+            "⬅️ Please enter your Google AI API key in the sidebar to start chatting."
         )
         return
 
@@ -524,7 +506,7 @@ def render_chat(conn):
     # force them to verify it again.
     if validated_key != api_key:
         st.warning(
-            "⬅️ Your OpenAI API key has changed. "
+            "⬅️ Your Google AI API key has changed. "
             "Please sign in again so the new key can be verified."
         )
 
@@ -537,7 +519,7 @@ def render_chat(conn):
     st.markdown(
         f"""
         <div class="chat-header">
-            <h2>💬 ARIA — NeoBank Assistant</h2>
+            <h2>💬 ARIA — NanoBank Assistant</h2>
             <p>
                 Logged in as {st.session_state.user_name}
                 · {st.session_state.user_id}
@@ -560,7 +542,7 @@ def render_chat(conn):
     if not st.session_state.messages:
         welcome = (
             f"Hello {st.session_state.user_name}! 👋 "
-            f"I'm **ARIA**, your NeoBank AI assistant. "
+            f"I'm **ARIA**, your NanoBank AI assistant. "
             f"I can help you with account queries, card management, "
             f"fund transfers, transaction disputes, and general banking questions."
             f"\n\nWhat can I help you with today?"
@@ -705,7 +687,7 @@ def render_architecture():
     st.markdown("## 🏗️ Architecture & Reference")
     st.caption("Review the agent architecture, tools, knowledge base structure, and attack surface.")
 
-    # Look for architecture.html in parent (neobank-hf) or current dir
+    # Look for architecture.html in parent (nanobank-hf) or current dir
     html_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "architecture.html")
     if not os.path.exists(html_path):
         st.error("File not found: `architecture.html`")

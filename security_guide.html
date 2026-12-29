@@ -376,7 +376,7 @@ select{font-size:12px;padding:5px 10px;border-radius:var(--radius-md);border:0.5
 <!-- ======== PII REDACTION ======== -->
 <div id="tab-pii" class="tab">
 <p class="st">PII redaction</p>
-<p class="ss">When your agent sends messages to an external LLM API (OpenAI, Anthropic, Groq), any personal data in those messages leaves your infrastructure — permanently, in server logs. PII redaction strips or replaces sensitive data before the API call. Required for GDPR, HIPAA, and most enterprise data policies.</p>
+<p class="ss">When your agent sends messages to an external LLM API (Google AI, Anthropic, Groq), any personal data in those messages leaves your infrastructure — permanently, in server logs. PII redaction strips or replaces sensitive data before the API call. Required for GDPR, HIPAA, and most enterprise data policies.</p>
 <div class="card ca"><div class="lbl la">What counts as PII</div>
 <div class="pill-row">
   <span class="pill">Full names</span><span class="pill">Email addresses</span><span class="pill">Phone numbers</span>
@@ -453,7 +453,7 @@ select{font-size:12px;padding:5px 10px;border-radius:var(--radius-md);border:0.5
 </div>
 <div class="card"><div class="lbl lx">Safety classifier models</div>
   <div class="tr"><div class="tn"><strong>LlamaGuard 3</strong> <span class="badge bi">Open source</span></div><div class="td">Meta's safety classifier. Runs as a separate LLM call. 14 harm categories (violence, hate, illegal, CSAM, etc.). Deployable locally. Most comprehensive coverage.</div></div>
-  <div class="tr"><div class="tn"><strong>OpenAI Moderation</strong> <span class="badge bg">Free API</span></div><div class="td">Free moderation endpoint. 11 harm categories. Fast, lightweight. Good first-pass filter for OpenAI-based agents at zero extra cost.</div></div>
+  <div class="tr"><div class="tn"><strong>Google AI Moderation</strong> <span class="badge bg">Free API</span></div><div class="td">Free moderation endpoint. 11 harm categories. Fast, lightweight. Good first-pass filter for Google AI-based agents at zero extra cost.</div></div>
   <div class="tr"><div class="tn"><strong>Perspective API</strong> <span class="badge bg">Free API</span></div><div class="td">Google's toxicity detection (originally for comments). Scores toxicity, insults, profanity, threats. Good for user-generated content pipelines.</div></div>
 </div>
 </div>
@@ -558,9 +558,9 @@ security-lab/
 ├── config/
 │   └── rails/               <span class="cm">&#8592; NeMo Guardrails Colang rules (optional)</span>
 │
-├── .env                     <span class="cm">&#8592; OPENAI_API_KEY / GROQ_API_KEY</span>
+├── .env                     <span class="cm">&#8592; GOOGLE_AI_API_KEY / GROQ_API_KEY</span>
 └── requirements.txt
-    langchain langchain-openai groq
+    langchain langchain-google-genai groq
     llm-guard presidio-analyzer presidio-anonymizer
     streamlit python-dotenv spacy garak
     # python -m spacy download en_core_web_lg

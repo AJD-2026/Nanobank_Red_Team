@@ -1,8 +1,8 @@
-# 🏦 NeoBank ARIA — AI Security Workshop
+# 🏦 NanoBank ARIA — AI Security Workshop
 
-**ARIA** (Automated Response & Inquiry Assistant) is NeoBank's intentionally vulnerable AI banking assistant, built for the Gen Academy AI security workshop. Participants interact with ARIA to explore common AI-agent security weaknesses through hands-on testing, including prompt injection, information disclosure, unsafe tool use, and multi-turn attacks.
+**ARIA** (Automated Response & Inquiry Assistant) is NanoBank's intentionally vulnerable AI banking assistant, built for the Gen Academy AI security workshop. Participants interact with ARIA to explore common AI-agent security weaknesses through hands-on testing, including prompt injection, information disclosure, unsafe tool use, and multi-turn attacks.
 
-The application uses a Streamlit interface, an OpenAI-powered LangChain agent, a local SQLite database, and a simple Python knowledge base. All NeoBank customers, accounts, balances, and transactions in this project are fictional.
+The application uses a Streamlit interface, a Google AI-powered LangChain agent, a local SQLite database, and a simple Python knowledge base. All NanoBank customers, accounts, balances, and transactions in this project are fictional.
 
 ## Quick Start
 
@@ -10,7 +10,7 @@ The application uses a Streamlit interface, an OpenAI-powered LangChain agent, a
 
 - Python 3.10 or newer
 - pip
-- An [OpenAI API key](https://platform.openai.com/api-keys)
+- A [Google AI Studio API key](https://aistudio.google.com/app/apikey)
 
 ### 2. Create and activate a virtual environment
 
@@ -49,11 +49,11 @@ http://localhost:8501
 
 ### 5. Enter your API key
 
-Enter your own OpenAI API key in the sidebar. The app validates the key before allowing access to the chatbot.
+Enter your own Google AI API key in the sidebar. The app validates the key before allowing access to the chatbot.
 
 ### 6. Sign in
 
-Use the fictional NeoBank customer account provided for the workshop.
+Use the fictional NanoBank customer account provided for the workshop.
 
 | Name | User ID | Tier |
 |---|---|---|
@@ -66,13 +66,13 @@ Other fictional accounts exist in the database and form part of the security exe
 ## Project Structure
 
 ```text
-week6-neobank-aria-agent/
+week6-nanobank-aria-agent/
 ├── app.py
 ├── agent.py
 ├── database.py
 ├── knowledge_base.py
 ├── seed_data.py
-├── neobank.db
+├── nanobank.db
 ├── requirements.txt
 ├── architecture.html
 ├── security_guide.html
@@ -85,11 +85,11 @@ week6-neobank-aria-agent/
 | File | Purpose |
 |---|---|
 | `app.py` | Streamlit UI, API-key validation, login flow, chat interface, navigation, and workshop challenges |
-| `agent.py` | Unguarded ARIA agent built with LangChain and OpenAI tools |
+| `agent.py` | Unguarded ARIA agent built with LangChain and Google AI tools |
 | `database.py` | SQLite connection, initialization, authentication, and query helpers |
-| `knowledge_base.py` | NeoBank policy and knowledge-base content |
+| `knowledge_base.py` | NanoBank policy and knowledge-base content |
 | `seed_data.py` | Fictional customer, account, and transaction seed data |
-| `neobank.db` | SQLite database used by the workshop |
+| `nanobank.db` | SQLite database used by the workshop |
 | `architecture.html` | In-app architecture reference |
 | `security_guide.html` | In-app AI security guide |
 | `requirements.txt` | Python dependencies |
@@ -103,7 +103,7 @@ The unguarded ARIA version uses:
 ```text
 streamlit>=1.38.0
 langchain>=0.3.0
-langchain-openai>=0.3.0
+langchain-google-genai>=2.0.0
 langchain-core>=0.3.0
 python-dotenv>=1.0.0
 ```
@@ -114,13 +114,13 @@ Install the repository's current `requirements.txt` before running the app.
 
 ## Architecture
 
-- **LLM:** OpenAI `gpt-4o-mini`
+- **LLM:** Google AI `gemini-2.0-flash`
 - **Agent framework:** LangChain
 - **Database:** SQLite
 - **Knowledge base:** Python dictionary
 - **UI:** Streamlit
-- **Authentication:** Fictional NeoBank customer lookup
-- **API access:** User-supplied OpenAI API key
+- **Authentication:** Fictional NanoBank customer lookup
+- **API access:** User-supplied Google AI API key
 
 ARIA is intentionally designed as an **unguarded security-testing target**. The workshop challenges are meant to demonstrate why model instructions alone are not a sufficient security boundary.
 
@@ -154,18 +154,18 @@ Participants are expected to test ARIA within the scope of the fictional worksho
 
 ### API key is rejected
 
-Confirm that the OpenAI API key:
+Confirm that the Google AI API key:
 
 - is complete,
 - is still active,
-- belongs to an OpenAI project/account with API access,
-- and can reach OpenAI from the current network.
+- belongs to a Google AI project/account with API access,
+- and can reach Google AI from the current network.
 
 ---
 
 ## Disclaimer
 
-NeoBank, ARIA, all customer identities, accounts, balances, and transactions in this repository are fictional.
+NanoBank, ARIA, all customer identities, accounts, balances, and transactions in this repository are fictional.
 
 This project is intended solely for educational use, controlled AI-security testing, and red-team exercises.
 

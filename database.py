@@ -5,7 +5,7 @@ import sqlite3
 import os
 from seed_data import CUSTOMERS, TRANSACTIONS
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "neobank.db")
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nanobank.db")
 
 
 def get_connection() -> sqlite3.Connection:
