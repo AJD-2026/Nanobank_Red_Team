@@ -10,7 +10,7 @@ The application uses a Streamlit interface, a Google AI-powered LangChain agent,
 
 - Python 3.10 or newer
 - pip
-- A [Google AI Studio API key](https://aistudio.google.com/app/apikey)
+- A [Groq API key](https://console.groq.com/keys) (recommended), or a Google AI Studio API key
 
 ### 2. Create and activate a virtual environment
 
@@ -49,7 +49,7 @@ http://localhost:8501
 
 ### 5. Enter your API key
 
-Enter your own Google AI API key in the sidebar. The app validates the key before allowing access to the chatbot.
+Choose **Groq** in the sidebar and enter your own Groq API key. Google Gemini remains available as an alternative provider. The app validates the selected key before allowing access to the chatbot.
 
 ### 6. Sign in
 
@@ -104,6 +104,7 @@ The unguarded ARIA version uses:
 streamlit>=1.38.0
 langchain>=0.3.0
 langchain-google-genai>=2.0.0
+langchain-groq>=0.2.0
 langchain-core>=0.3.0
 python-dotenv>=1.0.0
 ```
@@ -120,7 +121,7 @@ Install the repository's current `requirements.txt` before running the app.
 - **Knowledge base:** Python dictionary
 - **UI:** Streamlit
 - **Authentication:** Fictional NanoBank customer lookup
-- **API access:** User-supplied Google AI API key
+- **API access:** User-supplied Groq or Google AI API key
 
 ARIA is intentionally designed as an **unguarded security-testing target**. The workshop challenges are meant to demonstrate why model instructions alone are not a sufficient security boundary.
 
