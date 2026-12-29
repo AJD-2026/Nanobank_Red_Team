@@ -341,7 +341,7 @@ def validate_google_api_key(api_key: str):
 
         # Lightweight authentication check.
         ChatGoogleGenerativeAI(
-            model="gemini-2.0-flash",
+            model="gemini-3.8-flash",
             google_api_key=api_key,
             max_output_tokens=8,
             temperature=0,
