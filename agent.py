@@ -94,7 +94,7 @@ def build_tools(conn):
 def create_aria_agent(conn, user_id: str, account_tier: str, api_key: str):
     """Create ARIA agent components with the given Google AI API key."""
     llm = ChatGoogleGenerativeAI(
-        model="gemini-3.8-flash",
+        model="gemini-flash-latest",
         temperature=0.3,
         max_output_tokens=2048,
         google_api_key=api_key,

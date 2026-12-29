@@ -114,7 +114,7 @@ Install the repository's current `requirements.txt` before running the app.
 
 ## Architecture
 
-- **LLM:** Google AI `gemini-3.8-flash`
+- **LLM:** Google AI `gemini-flash-latest`
 - **Agent framework:** LangChain
 - **Database:** SQLite
 - **Knowledge base:** Python dictionary

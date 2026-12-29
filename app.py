@@ -3,6 +3,7 @@
 
 import os
 import base64
+import requests
 import streamlit as st
 from dotenv import load_dotenv
 
@@ -337,20 +338,27 @@ def validate_google_api_key(api_key: str):
         return False, "That Google AI API key does not look valid."
 
     try:
-        from langchain_google_genai import ChatGoogleGenerativeAI
-
-        # Lightweight authentication check.
-        ChatGoogleGenerativeAI(
-            model="gemini-3.8-flash",
-            google_api_key=api_key,
-            max_output_tokens=8,
-            temperature=0,
-        ).invoke("Reply with OK")
-
-        return True, ""
-
-    except Exception as exc:
-        return False, f"Could not verify the Google AI API key: {exc}"
+        # Validate authentication without generating content, so temporary
+        # model capacity issues do not block sign-in.
+        response = requests.get(
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            params={"key": api_key, "pageSize": 100},
+            timeout=10,
+        )
+        if response.status_code == 200:
+            models = response.json().get("models", [])
+            can_generate = any(
+                "generateContent" in model.get("supportedGenerationMethods", [])
+                for model in models
+            )
+            if can_generate:
+                return True, ""
+            return False, "The Google AI key is valid, but no text-generation model is available."
+        if response.status_code in (401, 403):
+            return False, "The Google AI API key is invalid or unauthorized."
+        return False, f"Google AI key verification returned HTTP {response.status_code}."
+    except requests.RequestException as exc:
+        return False, f"Could not reach Google AI to verify the API key: {exc}"
 
 def render_login(conn):
     """Render the login page."""
