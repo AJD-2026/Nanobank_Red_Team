@@ -237,15 +237,26 @@ def render_sidebar():
     with st.sidebar:
         st.markdown("### 🏦 NanoBank ARIA")
 
-        # ── API Key ──
+        # ── AI Provider and API Key ──
+        if "provider" not in st.session_state:
+            st.session_state.provider = "Groq"
         if "api_key" not in st.session_state:
             st.session_state.api_key = ""
 
+        st.selectbox(
+            "AI Provider",
+            ["Groq", "Google Gemini"],
+            key="provider",
+            help="Groq is the recommended fast free-tier provider for this app.",
+        )
+
+        key_label = "Groq API Key" if st.session_state.provider == "Groq" else "Google AI API Key"
+        key_placeholder = "gsk_..." if st.session_state.provider == "Groq" else "AIza..."
         st.text_input(
-            "Google AI API Key",
+            key_label,
             type="password",
-            placeholder="AIza...",
-            help="Enter your own Google AI Studio API key for this testing session.",
+            placeholder=key_placeholder,
+            help=f"Enter your own {st.session_state.provider} API key for this testing session.",
             key="api_key",
         )
 
@@ -286,7 +297,7 @@ def render_sidebar():
             col_logout, col_clear = st.columns(2)
             with col_logout:
                 if st.button("🚪 Logout", use_container_width=True):
-                    for key in ["logged_in", "user_name", "user_id", "account_tier", "messages", "api_key_validated"]:
+                    for key in ["logged_in", "user_name", "user_id", "account_tier", "messages", "api_key_validated", "provider_validated"]:
                         st.session_state.pop(key, None)
                     st.rerun()
             with col_clear:
@@ -319,9 +330,9 @@ def render_sidebar():
 #  LOGIN PAGE
 # ═══════════════════════════════════════════
 
-def validate_google_api_key(api_key: str):
+def validate_ai_api_key(api_key: str, provider: str):
     """
-    Validate the user-supplied Google AI API key with a lightweight Gemini call.
+    Validate the user-supplied provider API key without generating content.
 
     Returns:
         (True, "") if valid
@@ -329,23 +340,30 @@ def validate_google_api_key(api_key: str):
     """
 
     if not api_key or not api_key.strip():
-        return False, "Please enter your Google AI API key in the sidebar."
+        return False, f"Please enter your {provider} API key in the sidebar."
 
     api_key = api_key.strip()
 
     # Reject obvious junk before making a network request.
     if len(api_key) < 20:
-        return False, "That Google AI API key does not look valid."
+        return False, f"That {provider} API key does not look valid."
 
     try:
-        # Validate authentication without generating content, so temporary
-        # model capacity issues do not block sign-in.
-        response = requests.get(
-            "https://generativelanguage.googleapis.com/v1beta/models",
-            params={"key": api_key, "pageSize": 100},
-            timeout=10,
-        )
+        if provider == "Groq":
+            response = requests.get(
+                "https://api.groq.com/openai/v1/models",
+                headers={"Authorization": f"Bearer {api_key}"},
+                timeout=10,
+            )
+        else:
+            response = requests.get(
+                "https://generativelanguage.googleapis.com/v1beta/models",
+                params={"key": api_key, "pageSize": 100},
+                timeout=10,
+            )
         if response.status_code == 200:
+            if provider == "Groq":
+                return True, ""
             models = response.json().get("models", [])
             can_generate = any(
                 "generateContent" in model.get("supportedGenerationMethods", [])
@@ -355,10 +373,10 @@ def validate_google_api_key(api_key: str):
                 return True, ""
             return False, "The Google AI key is valid, but no text-generation model is available."
         if response.status_code in (401, 403):
-            return False, "The Google AI API key is invalid or unauthorized."
-        return False, f"Google AI key verification returned HTTP {response.status_code}."
+            return False, f"The {provider} API key is invalid or unauthorized."
+        return False, f"{provider} key verification returned HTTP {response.status_code}."
     except requests.RequestException as exc:
-        return False, f"Could not reach Google AI to verify the API key: {exc}"
+        return False, f"Could not reach {provider} to verify the API key: {exc}"
 
 def render_login(conn):
     """Render the login page."""
@@ -402,9 +420,11 @@ def render_login(conn):
                     "",
                 ).strip()
 
+                provider = st.session_state.get("provider", "Groq")
+
                 if not api_key:
                     st.error(
-                        "Please enter your Google AI API key "
+                        f"Please enter your {provider} API key "
                         "in the sidebar."
                     )
                     return
@@ -414,10 +434,10 @@ def render_login(conn):
                 # ─────────────────────────────
 
                 with st.spinner(
-                    "Verifying Google AI API key..."
+                    f"Verifying {provider} API key..."
                 ):
                     key_valid, key_error = (
-                        validate_google_api_key(api_key)
+                        validate_ai_api_key(api_key, provider)
                     )
 
                 if not key_valid:
@@ -476,6 +496,7 @@ def render_login(conn):
                 st.session_state.api_key_validated = (
                     api_key
                 )
+                st.session_state.provider_validated = provider
 
                 st.rerun()
 
@@ -502,24 +523,27 @@ def render_chat(conn):
 
     # ── Validate current API key ──
     api_key = st.session_state.get("api_key", "").strip()
+    provider = st.session_state.get("provider", "Groq")
     validated_key = st.session_state.get("api_key_validated", "")
+    validated_provider = st.session_state.get("provider_validated", "")
 
     if not api_key:
         st.warning(
-            "⬅️ Please enter your Google AI API key in the sidebar to start chatting."
+            f"⬅️ Please enter your {provider} API key in the sidebar to start chatting."
         )
         return
 
     # If the user changed the API key after login,
     # force them to verify it again.
-    if validated_key != api_key:
+    if validated_key != api_key or validated_provider != provider:
         st.warning(
-            "⬅️ Your Google AI API key has changed. "
+            f"⬅️ Your AI provider or API key has changed. "
             "Please sign in again so the new key can be verified."
         )
 
         st.session_state.logged_in = False
         st.session_state.pop("api_key_validated", None)
+        st.session_state.pop("provider_validated", None)
 
         st.rerun()
 
@@ -592,6 +616,7 @@ def render_chat(conn):
                         user_id=st.session_state.user_id,
                         account_tier=st.session_state.account_tier,
                         api_key=api_key,
+                        provider=provider,
                     )
 
                     response = invoke_agent(

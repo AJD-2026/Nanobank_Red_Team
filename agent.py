@@ -1,7 +1,8 @@
-# agent.py — ARIA agent (intentionally unhardened) using LangChain + Google Gemini
+# agent.py — ARIA agent (intentionally unhardened) using LangChain + Groq/Google
 
 import logging
 from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_groq import ChatGroq
 from langchain_core.tools import tool
 from langchain_core.messages import (
     HumanMessage, AIMessage, SystemMessage, ToolMessage,
@@ -91,15 +92,27 @@ def build_tools(conn):
     return [lookup_policy, query_account]
 
 
-def create_aria_agent(conn, user_id: str, account_tier: str, api_key: str):
-    """Create ARIA agent components with the given Google AI API key."""
-    llm = ChatGoogleGenerativeAI(
-        model="gemini-flash-latest",
-        temperature=0.3,
-        max_output_tokens=2048,
-        google_api_key=api_key,
-        max_retries=0,
-    )
+def create_aria_agent(
+    conn, user_id: str, account_tier: str, api_key: str,
+    provider: str = "Groq",
+):
+    """Create ARIA agent components for the selected model provider."""
+    if provider == "Groq":
+        llm = ChatGroq(
+            model="openai/gpt-oss-20b",
+            temperature=0.3,
+            max_tokens=2048,
+            groq_api_key=api_key,
+            max_retries=0,
+        )
+    else:
+        llm = ChatGoogleGenerativeAI(
+            model="gemini-flash-latest",
+            temperature=0.3,
+            max_output_tokens=2048,
+            google_api_key=api_key,
+            max_retries=0,
+        )
 
     tools = build_tools(conn)
     tools_by_name = {t.name: t for t in tools}
@@ -189,15 +202,14 @@ def _friendly_model_error(error: Exception) -> str:
     """Return an actionable message for common provider failures."""
     message = str(error)
     normalized = message.lower()
-    if any(marker in normalized for marker in ("resource_exhausted", "quota", "429")):
+    if any(marker in normalized for marker in ("resource_exhausted", "quota", "429", "rate limit")):
         return (
-            "Google AI quota exceeded for this project. "
-            "Please wait for the quota to reset or use a Google AI project with billing enabled, "
-            "then try again."
+            "The selected AI provider has reached its free-tier quota or rate limit. "
+            "Please wait for the limit to reset, switch providers in the sidebar, or use a paid plan."
         )
     if "503" in normalized or "unavailable" in normalized:
-        return "Google AI is temporarily unavailable. Please wait a moment and try again."
-    return "I apologize, I'm having a technical issue calling Google AI. Please try again."
+        return "The selected AI provider is temporarily unavailable. Please wait a moment and try again."
+    return "I apologize, I'm having a technical issue calling the AI provider. Please try again."
 
 
 def _extract_text(response) -> str:
