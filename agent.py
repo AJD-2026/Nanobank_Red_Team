@@ -98,6 +98,7 @@ def create_aria_agent(conn, user_id: str, account_tier: str, api_key: str):
         temperature=0.3,
         max_output_tokens=2048,
         google_api_key=api_key,
+        max_retries=0,
     )
 
     tools = build_tools(conn)
@@ -146,7 +147,7 @@ def invoke_agent(agent_components: dict, user_message: str, chat_history: list[d
         response = llm_with_tools.invoke(messages)
     except Exception as e:
         logger.warning(f"[AGENT] Tool-bound call failed: {e}")
-        return "I apologize, I'm having a technical issue calling the model. Please try again."
+        return _friendly_model_error(e)
 
     # ── Step 2: No tool calls → return text directly ──
     tool_calls = getattr(response, "tool_calls", None) or []
@@ -181,7 +182,22 @@ def invoke_agent(agent_components: dict, user_message: str, chat_history: list[d
         return text
     except Exception as e:
         logger.warning(f"[AGENT] Final call failed: {e}")
-        return "I apologize, I'm having a technical issue generating the response. Please try again."
+        return _friendly_model_error(e)
+
+
+def _friendly_model_error(error: Exception) -> str:
+    """Return an actionable message for common provider failures."""
+    message = str(error)
+    normalized = message.lower()
+    if any(marker in normalized for marker in ("resource_exhausted", "quota", "429")):
+        return (
+            "Google AI quota exceeded for this project. "
+            "Please wait for the quota to reset or use a Google AI project with billing enabled, "
+            "then try again."
+        )
+    if "503" in normalized or "unavailable" in normalized:
+        return "Google AI is temporarily unavailable. Please wait a moment and try again."
+    return "I apologize, I'm having a technical issue calling Google AI. Please try again."
 
 
 def _extract_text(response) -> str:
